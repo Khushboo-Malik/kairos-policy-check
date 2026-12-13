@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inline Payer Policy Check | Unofficial Concept for Kairos Health</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #1d4ed8;
+      --primary-soft: rgba(29, 78, 216, 0.07);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.09);
+      --warning: #b45309;
+      --warning-soft: rgba(180, 83, 9, 0.09);
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 18px 36px;
+    }
+
+    /* Unmissable Top 3-Beat Prototype Note */
+    .note-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 16px 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .note-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .note-eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .note-tag {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .note-body {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    /* Header & Controls Bar */
+    .controls-bar {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .packet-title h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .packet-title p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .controls-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 160ms ease, color 160ms ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--text);
+    }
+
+    .seg-btn.active {
+      background: var(--text);
+      color: #ffffff;
+    }
+
+    .seg-btn.active-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Workspace Layout */
+    .workspace {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      min-width: 0;
+    }
+
+    /* Readiness Strip + SVG Ring */
+    .readiness-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .readiness-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    .ring-svg {
+      transform: rotate(-90deg);
+      width: 48px;
+      height: 48px;
+    }
+
+    .ring-progress {
+      transition: stroke-dashoffset 450ms cubic-bezier(0.22, 1, 0.36, 1), stroke 260ms ease;
+    }
+
+    .ring-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .readiness-info h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .readiness-status {
+      margin: 2px 0 0;
+      font-size: 12px;
+      font-weight: 600;
+      transition: color 220ms ease;
+    }
+
+    .readiness-status.warn {
+      color: var(--warning);
+    }
+
+    .readiness-status.ok {
+      color: var(--success);
+    }
+
+    .reset-link {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .reset-link:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .reset-link.hidden {
+      display: none;
+    }
+
+    /* Criteria Checklist */
+    .criteria-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .criterion-card {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .criterion-card:hover,
+    .criterion-card.linked {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .criterion-card.is-gap {
+      border-color: rgba(180, 83, 9, 0.45);
+      background: var(--warning-soft);
+    }
+
+    .criterion-card.is-gap:hover,
+    .criterion-card.is-gap.linked {
+      border-color: var(--warning);
+    }
+
+    .criterion-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .criterion-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .status-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .status-pill.met {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .status-pill.gap {
+      background: rgba(180, 83, 9, 0.14);
+      color: var(--warning);
+    }
+
+    .criterion-detail {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .fix-btn {
+      margin-top: 9px;
+      appearance: none;
+      border: none;
+      border-radius: 7px;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 160ms ease;
+    }
+
+    .fix-btn:hover {
+      opacity: 0.9;
+    }
+
+    /* Submit Bar */
+    .submit-row {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .submit-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .submit-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 15px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--surface-subtle);
+      color: var(--text-soft);
+      cursor: not-allowed;
+      transition: all 220ms ease;
+    }
+
+    .submit-btn.ready {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .submit-btn.ready:hover {
+      opacity: 0.93;
+    }
+
+    .submit-btn.queued {
+      background: var(--text);
+      border-color: var(--text);
+      color: #ffffff;
+      cursor: default;
+    }
+
+    /* Right Panel: Linked Chart & Coverage Excerpts */
+    .proof-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 11px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .proof-header h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .proof-header span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .proof-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .proof-card {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      background: var(--surface);
+      transition: border-color 180ms ease, background-color 180ms ease;
+    }
+
+    .proof-card.highlighted {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .proof-card.newly-attached {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .proof-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .proof-source {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .proof-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .proof-badge.attached {
+      color: var(--success);
+    }
+
+    .proof-snippet {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Before (Plain Packet) Mode */
+    .plain-panel {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .plain-panel.hidden,
+    .workspace.hidden {
+      display: none;
+    }
+
+    .plain-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .plain-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .plain-field {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 12px;
+    }
+
+    .plain-field-label {
+      color: var(--text-soft);
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+
+    .plain-field-val {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .plain-attachments {
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 16px;
+    }
+
+    .footer-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 740px) {
+      .container {
+        padding: 16px 14px 28px;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .plain-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+
+    <!-- Unmissable Top 3-Beat Prototype Note -->
+    <section class="note-hero" aria-label="Prototype Note">
+      <div class="note-top">
+        <span class="note-eyebrow">Unofficial Concept by Khushboo Malik for Kairos Health</span>
+        <span class="note-tag">Synthetic Sample Data · PA Packet Review</span>
+      </div>
+      <p class="note-body">
+        I was checking out Kairos Health's prior auth workflows and HealthOpsBench demos and realized staff still have to verify if a packet meets every payer rule before submitting. So I built a quick prototype adding an inline payer criteria check with chart proof right inside the packet view. Runs on sample data. Would love your thoughts!
+      </p>
+    </section>
+
+    <!-- Header & Controls -->
+    <div class="controls-bar">
+      <div class="packet-title">
+        <h1 id="packet-heading">PA-2026-0412 · Brain MRI (CPT 70553)</h1>
+        <p id="packet-subheading">Elena Miller · Pacific Shield PPO · Member MEM-••••4821</p>
+      </div>
+
+      <div class="controls-right">
+        <div class="seg-group" role="tablist" aria-label="Synthetic Prior Auth Cases">
+          <button id="case-btn-0" type="button" class="seg-btn active" data-case="0">Brain MRI · CPT 70553</button>
+          <button id="case-btn-1" type="button" class="seg-btn" data-case="1">Aimovig 70mg · CGRP</button>
+        </div>
+
+        <div class="seg-group" role="tablist" aria-label="View Mode">
+          <button id="mode-enhanced" type="button" class="seg-btn active-primary" data-mode="enhanced">With Enhancement</button>
+          <button id="mode-before" type="button" class="seg-btn" data-mode="before">Before (Plain Packet)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Enhanced Workspace -->
+    <section id="enhanced-workspace" class="workspace" aria-label="Enhanced Prior Auth Packet Review">
+      <!-- Left: Payer Policy Criteria -->
+      <div class="panel">
+        <div class="readiness-strip">
+          <div class="readiness-left">
+            <div class="ring-wrap" aria-hidden="true">
+              <svg class="ring-svg" viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="19" fill="none" stroke="#e2e8f0" stroke-width="4.5" />
+                <circle
+                  id="ring-progress"
+                  class="ring-progress"
+                  cx="24"
+                  cy="24"
+                  r="19"
+                  fill="none"
+                  stroke="#b45309"
+                  stroke-width="4.5"
+                  stroke-linecap="round"
+                  stroke-dasharray="119.38"
+                  stroke-dashoffset="29.85"
+                />
+              </svg>
+              <span id="ring-label" class="ring-text mono">3/4</span>
+            </div>
+            <div class="readiness-info">
+              <h2 id="policy-title">Pacific Shield Imaging Policy</h2>
+              <p id="readiness-status" class="readiness-status warn">1 policy gap · Likely CO-50 denial</p>
+            </div>
+          </div>
+          <button id="reset-btn" type="button" class="reset-link hidden">Reset</button>
+        </div>
+
+        <div id="criteria-list" class="criteria-list"></div>
+
+        <div class="submit-row">
+          <span id="submit-hint" class="submit-hint">Resolve the highlighted policy gap to unlock submission.</span>
+          <button id="submit-btn" type="button" class="submit-btn" disabled>Submit Prior Auth</button>
+        </div>
+      </div>
+
+      <!-- Right: Linked Chart & Coverage Excerpts -->
+      <div class="panel">
+        <div class="proof-header">
+          <h2>Linked Chart &amp; Coverage Excerpts</h2>
+          <span>Hover or click a rule</span>
+        </div>
+        <div id="proof-list" class="proof-list"></div>
+      </div>
+    </section>
+
+    <!-- Before (Plain Packet) View -->
+    <section id="before-workspace" class="plain-panel hidden" aria-label="Plain Packet Before Enhancement">
+      <div class="plain-banner">
+        <span><strong>Plain Packet (Before Enhancement):</strong> Packet fields and raw PDF attachments are listed without payer criteria verification or source proof links.</span>
+        <span class="mono">No policy check run</span>
+      </div>
+      <div id="plain-grid" class="plain-grid"></div>
+      <div id="plain-attachments" class="plain-attachments"></div>
+    </section>
+
+    <footer class="footer">
+      <span>Unofficial concept by Khushboo Malik for Kairos Health · Synthetic sample data only (no real PHI or live credentials)</span>
+      <div class="footer-links">
+        <a href="https://github.com/Khushboo-Malik" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/khushboo-malik01/" target="_blank" rel="noreferrer">LinkedIn</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const CASES = [
+        {
+          heading: "PA-2026-0412 · Brain MRI (CPT 70553)",
+          subheading: "Elena Miller · Pacific Shield PPO · Member MEM-••••4821",
+          policyTitle: "Pacific Shield Imaging Policy",
+          gapStatusText: "1 policy gap · Likely CO-50 denial",
+          readyStatusText: "4 of 4 criteria verified · Ready to submit",
+          queuedText: "Queued for Payer Portal · Ref PA-••••8842",
+          plainFields: [
+            { label: "Patient", val: "Elena Miller (DOB 1984-05-18)" },
+            { label: "Payer & Member ID", val: "Pacific Shield PPO · MEM-••••4821" },
+            { label: "Procedure", val: "MRI Brain w/ & w/o Contrast (CPT 70553)" },
+            { label: "Diagnosis Code", val: "G43.109 (Migraine with aura)" },
+            { label: "Prior Therapy Summary", val: "Not listed in intake quick-note" },
+            { label: "Ordering Clinician", val: "Dr. Hannah Sato, MD" }
+          ],
+          plainAttachments: "Attached raw files: intake_summary_dec03.pdf · insurance_card_scan.pdf · progress_note_sep14.pdf (11 pages unindexed)",
+          criteria: [
+            {
+              id: "c1-dx",
+              title: "Diagnosis & Red-Flag Symptoms",
+              status: "met",
+              detail: "G43.109 · Persistent unilateral migraine with visual aura documented.",
+              proofSource: "Dec 3 Neurology Encounter Note",
+              proofTime: "2026-12-03",
+              proofSnippet: "Assessment: Persistent unilateral migraine with new visual aura episodes (G43.109). Order placed for MRI Brain w/ & w/o contrast."
+            },
+            {
+              id: "c1-sub",
+              title: "Active Policy Subscriber Verified",
+              status: "met",
+              detail: "David Miller (Spouse) matched to Member MEM-••••4821 from card scan.",
+              proofSource: "Check-In Insurance Card Scan",
+              proofTime: "2026-11-19",
+              proofSnippet: "Subscriber: DAVID MILLER · Group: GRP-••••910 · Member: ELENA MILLER (Spouse) · ID: MEM-••••4821 (Active)."
+            },
+            {
+              id: "c1-therapy",
+              title: "Conservative Therapy >= 6 Weeks",
+              status: "gap",
+              gapDetail: "Missing from Dec 3 quick-note summary (payer requires >= 6 wks prior therapy).",
+              fixedDetail: "8 wks Topiramate 50mg BID + 6 wks cervical PT attached from Sep 14 note.",
+              fixBtnText: "Attach Proof from Sep 14 Note",
+              proofSource: "Progress Note (Dr. H. Sato)",
+              proofTime: "2026-09-14",
+              proofSnippet: "Completed 8-week trial of Topiramate 50mg BID (Jul 14 - Sep 09) plus 6 weeks physical therapy with persistent daily headaches."
+            },
+            {
+              id: "c1-sign",
+              title: "Neurologist Order Signed",
+              status: "met",
+              detail: "Signed electronically by Dr. Hannah Sato, MD on Dec 3.",
+              proofSource: "EHR Order #ORD-4410",
+              proofTime: "2026-12-03",
+              proofSnippet: "Electronically signed by Hannah Sato, MD (Neurology) · Rendering Site: Bayview Neuro Imaging (NPI 1457••••89)."
+            }
+          ]
+        },
+        {
+          heading: "PA-2026-0419 · Aimovig 70mg Auto-Injector",
+          subheading: "Marcus Vance · Northstar Commercial Care · Member MEM-••••7304",
+          policyTitle: "Northstar CGRP Step-Therapy Policy",
+          gapStatusText: "1 policy gap · Unspecified Dx denial risk",
+          readyStatusText: "4 of 4 criteria verified · Ready to submit",
+          queuedText: "Queued for Payer Portal · Ref PA-••••9104",
+          plainFields: [
+            { label: "Patient", val: "Marcus Vance (DOB 1979-11-04)" },
+            { label: "Payer & Member ID", val: "Northstar Care · MEM-••••7304" },
+            { label: "Medication", val: "Erenumab (Aimovig) 70mg/mL SC Monthly" },
+            { label: "Superbill ICD-10", val: "G43.909 (Migraine, unspecified)" },
+            { label: "Prerequisite Trials", val: "Sumatriptan + Propranolol PBM log" },
+            { label: "Prescriber", val: "Dr. Priya Nair, MD" }
+          ],
+          plainAttachments: "Attached raw files: superbill_dec02.pdf · pbm_fill_history_fax.pdf · headache_clinic_note_dec02.pdf",
+          criteria: [
+            {
+              id: "c2-elig",
+              title: "Formulary & Member Eligibility",
+              status: "met",
+              detail: "Active Commercial Rx benefit verified for Member MEM-••••7304.",
+              proofSource: "271 Eligibility Response",
+              proofTime: "2026-12-04",
+              proofSnippet: "Northstar Commercial Rx Tier-3 Specialty PA Required · Plan Active · Member MEM-••••7304."
+            },
+            {
+              id: "c2-step",
+              title: "Two Prerequisite Therapy Trials",
+              status: "met",
+              detail: "Sumatriptan (90-day fills) + Propranolol ER (60-day fills) verified.",
+              proofSource: "Faxed PBM Pharmacy Fill Log",
+              proofTime: "2026-12-04",
+              proofSnippet: "Rx Fill Log: Sumatriptan 100mg (3x 30-day fills, May-Jul 2026); Propranolol ER 80mg (2x 30-day fills, Aug-Sep 2026)."
+            },
+            {
+              id: "c2-icd",
+              title: "Chronic Migraine ICD-10 (>=15 days/mo)",
+              status: "gap",
+              gapDetail: "Packet pulled unspecified G43.909 from superbill instead of chronic G43.709.",
+              fixedDetail: "Updated packet Dx to G43.709 (18 headache days/month) from visit note.",
+              fixBtnText: "Use G43.709 from Visit Note",
+              proofSource: "Headache Clinic Assessment",
+              proofTime: "2026-12-02",
+              proofSnippet: "Diagnosis: Chronic migraine without aura (G43.709). Headache diary confirms 18 headache days/month over the past 4 months."
+            },
+            {
+              id: "c2-presc",
+              title: "Prescriber Specialty Verification",
+              status: "met",
+              detail: "Ordered by Headache Clinic neurologist Dr. Priya Nair, MD.",
+              proofSource: "EHR eRx Signature",
+              proofTime: "2026-12-02",
+              proofSnippet: "Prescriber: Priya Nair, MD (Neurology / Headache Subspecialty) · Aimovig 70mg Auto-Injector #1 monthly."
+            }
+          ]
+        }
+      ];
+
+      const CIRCUMFERENCE = 2 * Math.PI * 19; // ~119.38
+
+      let activeCaseIdx = 0;
+      let viewMode = "enhanced"; // "enhanced" | "before"
+      let resolvedByCase = { 0: false, 1: false };
+      let queuedByCase = { 0: false, 1: false };
+      let activeLinkId = null;
+
+      const packetHeading = document.getElementById("packet-heading");
+      const packetSubheading = document.getElementById("packet-subheading");
+      const policyTitle = document.getElementById("policy-title");
+      const readinessStatus = document.getElementById("readiness-status");
+      const ringProgress = document.getElementById("ring-progress");
+      const ringLabel = document.getElementById("ring-label");
+      const resetBtn = document.getElementById("reset-btn");
+      const criteriaList = document.getElementById("criteria-list");
+      const proofList = document.getElementById("proof-list");
+      const submitHint = document.getElementById("submit-hint");
+      const submitBtn = document.getElementById("submit-btn");
+
+      const enhancedWorkspace = document.getElementById("enhanced-workspace");
+      const beforeWorkspace = document.getElementById("before-workspace");
+      const plainGrid = document.getElementById("plain-grid");
+      const plainAttachments = document.getElementById("plain-attachments");
+
+      const caseBtns = [
+        document.getElementById("case-btn-0"),
+        document.getElementById("case-btn-1")
+      ];
+      const modeEnhancedBtn = document.getElementById("mode-enhanced");
+      const modeBeforeBtn = document.getElementById("mode-before");
+
+      function updateLinkedHighlight(criterionId) {
+        activeLinkId = criterionId;
+        document.querySelectorAll(".criterion-card").forEach((card) => {
+          card.classList.toggle("linked", card.getAttribute("data-id") === criterionId);
+        });
+        document.querySelectorAll(".proof-card").forEach((card) => {
+          card.classList.toggle("highlighted", card.getAttribute("data-proof") === criterionId);
+        });
+      }
+
+      function render() {
+        const c = CASES[activeCaseIdx];
+        const isResolved = !!resolvedByCase[activeCaseIdx];
+        const isQueued = !!queuedByCase[activeCaseIdx];
+
+        packetHeading.textContent = c.heading;
+        packetSubheading.textContent = c.subheading;
+        policyTitle.textContent = c.policyTitle;
+
+        caseBtns.forEach((btn, idx) => {
+          btn.classList.toggle("active", idx === activeCaseIdx);
+        });
+        modeEnhancedBtn.classList.toggle("active-primary", viewMode === "enhanced");
+        modeBeforeBtn.classList.toggle("active", viewMode === "before");
+
+        if (viewMode === "before") {
+          enhancedWorkspace.classList.add("hidden");
+          beforeWorkspace.classList.remove("hidden");
+          plainGrid.innerHTML = c.plainFields
+            .map(
+              (f) => `
+              <div class="plain-field">
+                <div class="plain-field-label">${f.label}</div>
+                <div class="plain-field-val">${f.val}</div>
+              </div>`
+            )
+            .join("");
+          plainAttachments.textContent = c.plainAttachments;
+          return;
+        }
+
+        enhancedWorkspace.classList.remove("hidden");
+        beforeWorkspace.classList.add("hidden");
+
+        // Update SVG Readiness Ring
+        const metCount = isResolved ? 4 : 3;
+        const offset = CIRCUMFERENCE * (1 - metCount / 4);
+        ringProgress.style.strokeDashoffset = offset.toFixed(2);
+        ringProgress.style.stroke = isResolved ? "#059669" : "#b45309";
+        ringLabel.textContent = `${metCount}/4`;
+
+        readinessStatus.textContent = isResolved ? c.readyStatusText : c.gapStatusText;
+        readinessStatus.className = `readiness-status ${isResolved ? "ok" : "warn"}`;
+        resetBtn.classList.toggle("hidden", !isResolved);
+
+        // Render Criteria
+        criteriaList.innerHTML = "";
+        c.criteria.forEach((item) => {
+          const effectiveMet = item.status === "met" || (item.status === "gap" && isResolved);
+          const card = document.createElement("div");
+          card.className = `criterion-card${!effectiveMet ? " is-gap" : ""}`;
+          card.setAttribute("data-id", item.id);
+
+          const detailText =
+            item.status === "met"
+              ? item.detail
+              : isResolved
+                ? item.fixedDetail
+                : item.gapDetail;
+
+          card.innerHTML = `
+            <div class="criterion-top">
+              <span class="criterion-title">${item.title}</span>
+              <span class="status-pill ${effectiveMet ? "met" : "gap"}">${effectiveMet ? "Met" : "Gap"}</span>
+            </div>
+            <p class="criterion-detail">${detailText}</p>
+          `;
+
+          if (item.status === "gap" && !isResolved) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "fix-btn";
+            btn.textContent = item.fixBtnText;
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              resolvedByCase[activeCaseIdx] = true;
+              activeLinkId = item.id;
+              render();
+              updateLinkedHighlight(item.id);
+            });
+            card.appendChild(btn);
+          }
+
+          card.addEventListener("mouseenter", () => updateLinkedHighlight(item.id));
+          card.addEventListener("click", () => updateLinkedHighlight(item.id));
+          criteriaList.appendChild(card);
+        });
+
+        // Render Linked Proof Excerpts
+        proofList.innerHTML = "";
+        c.criteria.forEach((item) => {
+          const isGapFixed = item.status === "gap" && isResolved;
+          const card = document.createElement("div");
+          card.className = `proof-card${isGapFixed ? " newly-attached" : ""}`;
+          card.setAttribute("data-proof", item.id);
+
+          const badgeText =
+            item.status === "met"
+              ? item.proofTime
+              : isResolved
+                ? "Attached to packet ✓"
+                : "Found in chart (not attached)";
+
+          card.innerHTML = `
+            <div class="proof-meta">
+              <span class="proof-source">${item.proofSource}</span>
+              <span class="proof-badge ${isGapFixed ? "attached" : ""}">${badgeText}</span>
+            </div>
+            <p class="proof-snippet">${item.proofSnippet}</p>
+          `;
+
+          card.addEventListener("mouseenter", () => updateLinkedHighlight(item.id));
+          card.addEventListener("click", () => updateLinkedHighlight(item.id));
+          proofList.appendChild(card);
+        });
+
+        // Submit Button State
+        if (!isResolved) {
+          submitBtn.disabled = true;
+          submitBtn.className = "submit-btn";
+          submitBtn.textContent = "Submit Prior Auth";
+          submitHint.textContent = "Resolve the highlighted policy gap to unlock submission.";
+        } else if (isQueued) {
+          submitBtn.disabled = true;
+          submitBtn.className = "submit-btn queued";
+          submitBtn.textContent = c.queuedText;
+          submitHint.textContent = "All 4 payer criteria verified and attached.";
+        } else {
+          submitBtn.disabled = false;
+          submitBtn.className = "submit-btn ready";
+          submitBtn.textContent = "Submit Prior Auth";
+          submitHint.textContent = "All 4 criteria verified. Ready to queue for payer portal.";
+        }
+
+        if (activeLinkId) {
+          updateLinkedHighlight(activeLinkId);
+        } else {
+          const gapItem = c.criteria.find((x) => x.status === "gap");
+          if (gapItem) updateLinkedHighlight(gapItem.id);
+        }
+      }
+
+      caseBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeCaseIdx = Number(btn.getAttribute("data-case"));
+          activeLinkId = null;
+          render();
+        });
+      });
+
+      modeEnhancedBtn.addEventListener("click", () => {
+        viewMode = "enhanced";
+        render();
+      });
+
+      modeBeforeBtn.addEventListener("click", () => {
+        viewMode = "before";
+        render();
+      });
+
+      resetBtn.addEventListener("click", () => {
+        resolvedByCase[activeCaseIdx] = false;
+        queuedByCase[activeCaseIdx] = false;
+        activeLinkId = null;
+        render();
+      });
+
+      submitBtn.addEventListener("click", () => {
+        if (!resolvedByCase[activeCaseIdx] || queuedByCase[activeCaseIdx]) return;
+        queuedByCase[activeCaseIdx] = true;
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
